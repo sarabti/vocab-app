@@ -73,7 +73,7 @@ export function LoginForm() {
       </CardHeader>
 
       <CardContent>
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+        <form method="post" onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <FieldGroup>
             <Controller
               name="email"
