@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ViewIcon, ViewOffIcon } from "@hugeicons/core-free-icons";
-
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -29,6 +28,9 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Email is required").email("Enter a valid email"),
@@ -39,6 +41,8 @@ type LoginValues = z.infer<typeof loginSchema>;
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
+  const supabase = createClient();
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -46,8 +50,19 @@ export function LoginForm() {
   });
 
   async function onSubmit(values: LoginValues) {
-    // TODO: call your auth logic here later
-    console.log(values);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: values.email,
+      password: values.password,
+    });
+
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+
+    toast.success("Logged in successfully");
+    router.replace("/");
+    router.refresh();
   }
 
   return (
