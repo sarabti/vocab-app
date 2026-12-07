@@ -1,5 +1,6 @@
 "use client";
 
+import { NewWordForm } from "@/components/app/new-word/new-word-form";
 import {
   Card,
   CardDescription,
@@ -17,14 +18,7 @@ export function HomeTabs() {
       </TabsList>
 
       <TabsContent value="new">
-        <Card>
-          <CardHeader>
-            <CardTitle>New words</CardTitle>
-            <CardDescription>
-              Words you have not studied yet will show up here.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <NewWordForm />
       </TabsContent>
 
       <TabsContent value="review">
