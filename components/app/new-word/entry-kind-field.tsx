@@ -1,40 +1,63 @@
 "use client";
 
-import { Label } from "@/components/ui/label";
+import { Controller, type Control } from "react-hook-form";
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import type { NewWordValues } from "@/lib/schemas/new-word";
 import type { EntryKind } from "@/types";
 
+const options: { value: EntryKind; label: string }[] = [
+  { value: "word", label: "Single word" },
+  { value: "idiom", label: "Idiom" },
+];
+
 export function EntryKindField({
-  kind,
-  onChange,
+  control,
+  onKindChange,
 }: {
-  kind: EntryKind;
-  onChange: (kind: EntryKind) => void;
+  control: Control<NewWordValues>;
+  onKindChange: () => void;
 }) {
   return (
-    <fieldset className="flex flex-col gap-1">
-      <legend className="sr-only">Entry type</legend>
-      <Label className="min-h-11 cursor-pointer text-base font-normal">
-        <input
-          type="radio"
-          name="entry-type"
-          value="word"
-          checked={kind === "word"}
-          onChange={() => onChange("word")}
-          className="size-4 accent-primary"
-        />
-        Single word
-      </Label>
-      <Label className="min-h-11 cursor-pointer text-base font-normal">
-        <input
-          type="radio"
-          name="entry-type"
-          value="idiom"
-          checked={kind === "idiom"}
-          onChange={() => onChange("idiom")}
-          className="size-4 accent-primary"
-        />
-        Idiom
-      </Label>
-    </fieldset>
+    <Controller
+      name="kind"
+      control={control}
+      render={({ field, fieldState }) => (
+        <FieldSet className="gap-2">
+          <FieldLegend variant="label">Type</FieldLegend>
+          <Field data-invalid={fieldState.invalid} className="gap-1">
+            {options.map((option) => (
+              <FieldLabel
+                key={option.value}
+                className="min-h-11 cursor-pointer text-base font-normal"
+              >
+                <input
+                  type="radio"
+                  name={field.name}
+                  value={option.value}
+                  checked={field.value === option.value}
+                  ref={option.value === "word" ? field.ref : undefined}
+                  onBlur={field.onBlur}
+                  onChange={() => {
+                    field.onChange(option.value);
+                    onKindChange();
+                  }}
+                  className="size-4 accent-primary"
+                />
+                {option.label}
+              </FieldLabel>
+            ))}
+            {fieldState.invalid ? (
+              <FieldError errors={[fieldState.error]} />
+            ) : null}
+          </Field>
+        </FieldSet>
+      )}
+    />
   );
 }

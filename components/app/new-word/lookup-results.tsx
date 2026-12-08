@@ -14,7 +14,7 @@ export function LookupResults({
   onPlay: (src: string) => void;
 }) {
   return (
-    <div className="mt-6 flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <DictionaryLinks hrefs={result.links} />
       {result.kind === "word" && result.pronunciation ? (
         <PronunciationLine
