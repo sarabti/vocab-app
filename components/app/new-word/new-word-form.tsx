@@ -17,6 +17,7 @@ export function NewWordForm() {
   const [searching, setSearching] = useState(false);
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playingRef = useRef(false);
   const requestId = useRef(0);
 
   useEffect(() => {
@@ -26,8 +27,10 @@ export function NewWordForm() {
   }, []);
 
   function stopAudio() {
-    audioRef.current?.pause();
+    const audio = audioRef.current;
     audioRef.current = null;
+    playingRef.current = false;
+    audio?.pause();
     setPlaying(false);
   }
 
@@ -81,44 +84,35 @@ export function NewWordForm() {
     }
   }
 
-  function togglePlayback(src: string) {
-    const current = audioRef.current;
-    if (current && current.dataset.src === src) {
-      if (current.paused) {
-        void current.play().catch(() => reportPlaybackFailure());
-      } else {
-        current.pause();
-      }
-      return;
-    }
+  function playPronunciation(src: string) {
+    if (playingRef.current) return;
 
-    current?.pause();
+    const previous = audioRef.current;
+    audioRef.current = null;
+    previous?.pause();
+
     const audio = new Audio(src);
     let reported = false;
-    const report = () => {
-      if (reported) return;
+    const fail = () => {
+      if (audioRef.current !== audio || reported) return;
       reported = true;
+      audioRef.current = null;
+      playingRef.current = false;
       setPlaying(false);
       toast.error("Couldn't play the pronunciation.");
     };
-    audio.dataset.src = src;
-    audio.onplay = () => {
-      if (audioRef.current === audio) setPlaying(true);
-    };
-    audio.onpause = () => {
-      if (audioRef.current === audio) setPlaying(false);
-    };
-    audio.onended = () => {
-      if (audioRef.current === audio) setPlaying(false);
-    };
-    audio.onerror = report;
-    audioRef.current = audio;
-    void audio.play().catch(report);
-  }
 
-  function reportPlaybackFailure() {
-    setPlaying(false);
-    toast.error("Couldn't play the pronunciation.");
+    audioRef.current = audio;
+    playingRef.current = true;
+    setPlaying(true);
+    audio.onended = () => {
+      if (audioRef.current !== audio) return;
+      audioRef.current = null;
+      playingRef.current = false;
+      setPlaying(false);
+    };
+    audio.onerror = fail;
+    void audio.play().catch(fail);
   }
 
   const trimmed = query.trim();
@@ -145,7 +139,7 @@ export function NewWordForm() {
           <LookupResults
             result={result}
             playing={playing}
-            onToggle={togglePlayback}
+            onPlay={playPronunciation}
           />
         ) : null}
       </CardContent>

@@ -6,11 +6,11 @@ import type { PronunciationState } from "@/types";
 export function PronunciationLine({
   state,
   playing,
-  onToggle,
+  onPlay,
 }: {
   state: PronunciationState;
   playing: boolean;
-  onToggle: (src: string) => void;
+  onPlay: (src: string) => void;
 }) {
   if (state.status === "loading") {
     return (
@@ -37,11 +37,11 @@ export function PronunciationLine({
         <Button
           type="button"
           variant="secondary"
-          aria-pressed={playing}
           className="h-11"
-          onClick={() => onToggle(audio)}
+          disabled={playing}
+          onClick={() => onPlay(audio)}
         >
-          {playing ? "Pause" : "Play"}
+          Play
         </Button>
       ) : null}
     </div>

@@ -7,11 +7,11 @@ import type { SearchResult } from "@/types";
 export function LookupResults({
   result,
   playing,
-  onToggle,
+  onPlay,
 }: {
   result: SearchResult;
   playing: boolean;
-  onToggle: (src: string) => void;
+  onPlay: (src: string) => void;
 }) {
   return (
     <div className="mt-6 flex flex-col gap-4">
@@ -20,7 +20,7 @@ export function LookupResults({
         <PronunciationLine
           state={result.pronunciation}
           playing={playing}
-          onToggle={onToggle}
+          onPlay={onPlay}
         />
       ) : null}
     </div>

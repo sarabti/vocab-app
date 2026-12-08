@@ -12,6 +12,7 @@ export type Pronunciation = {
 export type Phonetic = {
   text?: string;
   audio?: string;
+  sourceUrl?: string;
 };
 
 export type EntryKind = "word" | "idiom";

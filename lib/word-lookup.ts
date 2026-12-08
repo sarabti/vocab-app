@@ -1,4 +1,7 @@
+import { resolveCommonsAudio } from "@/lib/actions/pronunciation.actions";
 import { LookupLinks, Phonetic, Pronunciation } from "@/types";
+
+type PickedPronunciation = Pronunciation & { sourceUrl: string | null };
 
 export function toDictionarySlug(value: string): string {
   return value
@@ -24,20 +27,24 @@ export function buildLookupLinks(query: string): LookupLinks | null {
   };
 }
 
-export function pickPronunciation(phonetics: Phonetic[]): Pronunciation {
+export function pickPronunciation(phonetics: Phonetic[]): PickedPronunciation {
   const withBoth = phonetics.find(
-    (item) => hasText(item.text) && hasText(item.audio),
+    (item) =>
+      hasText(item.text) && (hasText(item.sourceUrl) || hasText(item.audio)),
   );
-  if (withBoth?.text && withBoth.audio) {
-    return { text: withBoth.text.trim(), audio: withBoth.audio.trim() };
-  }
-
+  const chosen =
+    withBoth ??
+    phonetics.find((item) => hasText(item.sourceUrl) || hasText(item.audio));
   const text =
-    phonetics.find((item) => hasText(item.text))?.text?.trim() ?? null;
-  const audio =
-    phonetics.find((item) => hasText(item.audio))?.audio?.trim() ?? null;
+    (chosen && hasText(chosen.text) ? chosen.text : undefined) ??
+    phonetics.find((item) => hasText(item.text))?.text;
 
-  return { text, audio };
+  return {
+    text: text?.trim() ?? null,
+    audio: chosen && hasText(chosen.audio) ? chosen.audio.trim() : null,
+    sourceUrl:
+      chosen && hasText(chosen.sourceUrl) ? chosen.sourceUrl.trim() : null,
+  };
 }
 
 export async function fetchPronunciation(
@@ -53,9 +60,25 @@ export async function fetchPronunciation(
     throw new Error("Couldn't load pronunciation.");
   }
 
-  const pronunciation = pickPronunciation(readPhonetics(await response.json()));
-  if (!pronunciation.text && !pronunciation.audio) return null;
-  return pronunciation;
+  const picked = pickPronunciation(readPhonetics(await response.json()));
+  const audio = await playableAudio(picked);
+  if (!picked.text && !audio) return null;
+  return { text: picked.text, audio };
+}
+
+async function playableAudio(
+  picked: PickedPronunciation,
+): Promise<string | null> {
+  if (picked.sourceUrl) {
+    const resolved = await resolveCommonsAudio(picked.sourceUrl);
+    if (resolved) return resolved;
+  }
+  if (picked.audio && !isBrokenDictionaryAudio(picked.audio)) return picked.audio;
+  return null;
+}
+
+function isBrokenDictionaryAudio(url: string): boolean {
+  return url.includes("://api.dictionaryapi.dev/media/");
 }
 
 function hasText(value: string | undefined): value is string {
@@ -73,6 +96,8 @@ function readPhonetics(payload: unknown): Phonetic[] {
       phonetics.push({
         text: typeof item.text === "string" ? item.text : undefined,
         audio: typeof item.audio === "string" ? item.audio : undefined,
+        sourceUrl:
+          typeof item.sourceUrl === "string" ? item.sourceUrl : undefined,
       });
     }
   }
