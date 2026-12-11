@@ -17,6 +17,24 @@ export type Phonetic = {
 
 export type EntryKind = "word" | "idiom";
 
+export type Word = {
+  id: string;
+  userId: string;
+  word: string;
+  kind: EntryKind;
+  pronunciation: Pronunciation | null;
+  persianDescription: string;
+  englishDescription: string;
+  createdAt: string;
+};
+
+export type WordPage = {
+  words: Word[];
+  page: number;
+  pageSize: number;
+  hasNextPage: boolean;
+};
+
 export type PronunciationState =
   | { status: "loading" }
   | { status: "missing" }
