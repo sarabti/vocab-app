@@ -27,7 +27,7 @@ export function useWordLookup() {
     setPlaying(false);
   }
 
-  function changeKind() {
+  function clear() {
     requestId.current += 1;
     setResult(null);
     setSearching(false);
@@ -110,7 +110,8 @@ export function useWordLookup() {
     result,
     searching,
     playing,
-    changeKind,
+    changeKind: clear,
+    clear,
     search,
     playPronunciation,
   };

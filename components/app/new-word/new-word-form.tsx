@@ -27,7 +27,13 @@ export function NewWordForm() {
         <CardTitle>New words</CardTitle>
       </CardHeader>
       <CardContent>
-        <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+        <form
+          noValidate
+          onSubmit={form.handleSubmit(async (values) => {
+            const saved = await onSubmit(values, lookup.result);
+            if (saved) lookup.clear();
+          })}
+        >
           <FieldGroup className="gap-4">
             <WordField control={form.control} onSearch={search} />
             <EntryKindField
@@ -60,8 +66,12 @@ export function NewWordForm() {
               name="englishDescription"
               label="English description"
             />
-            <Button type="submit" className="h-11 w-full sm:w-auto">
-              Add
+            <Button
+              type="submit"
+              disabled={!word.trim() || form.formState.isSubmitting}
+              className="h-11 w-full sm:w-auto"
+            >
+              {form.formState.isSubmitting ? "Adding..." : "Add"}
             </Button>
           </FieldGroup>
         </form>
