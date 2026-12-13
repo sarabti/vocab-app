@@ -68,7 +68,7 @@ export function LoginForm() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader className="text-center">
-        <CardTitle className="text-2xl">Welcome back</CardTitle>
+        <CardTitle className="text-2xl">Vocab App</CardTitle>
         <CardDescription>Log in to continue learning</CardDescription>
       </CardHeader>
 
@@ -148,7 +148,15 @@ export function LoginForm() {
             </Button>
 
             <FieldDescription className="text-center">
-              Don&apos;t have an account? <a href="/signup">Sign up</a>
+              To create an account, contact{" "}
+              <a
+                href="https://github.com/sarabti"
+                target="_blank"
+                rel="noreferrer"
+              >
+                @sarabti
+              </a>
+              .
             </FieldDescription>
           </FieldGroup>
         </form>
