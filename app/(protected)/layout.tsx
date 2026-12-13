@@ -3,10 +3,11 @@ import LogoutButton from "@/components/app/logout-button";
 import { requireUser } from "@/lib/auth";
 
 const headerClass = `
-  sticky top-0 z-10 flex flex-col gap-3 border-b bg-background/95 backdrop-blur
-  px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]
+  sticky top-0 z-10 flex flex-row items-center justify-between gap-2 border-b
+  bg-background/95 backdrop-blur
+  px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]
   pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]
-  sm:flex-row sm:items-center sm:justify-between sm:px-6
+  sm:px-6
 `;
 
 // Request-time work lives here, inside a Suspense boundary.
@@ -16,8 +17,8 @@ async function UserHeader() {
   return (
     <header className={headerClass}>
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">Signed in as</p>
-        <p className="truncate text-base font-medium" title={user.email}>
+        <h1 className="text-lg font-semibold tracking-tight">Vocab App</h1>
+        <p className="truncate text-xs text-muted-foreground" title={user.email}>
           {user.email}
         </p>
       </div>
@@ -31,10 +32,10 @@ function HeaderSkeleton() {
   return (
     <header className={headerClass} aria-hidden>
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">Signed in as</p>
-        <div className="h-6 w-48 animate-pulse rounded bg-muted" />
+        <h1 className="text-lg font-semibold tracking-tight">Vocab App</h1>
+        <div className="mt-1 h-3 w-40 animate-pulse rounded bg-muted" />
       </div>
-      <div className="h-11 w-full sm:h-10 sm:w-28" />
+      <div className="h-8 w-24 shrink-0 rounded-4xl bg-muted" />
     </header>
   );
 }

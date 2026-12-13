@@ -4,7 +4,7 @@ import type { LookupLinks } from "@/types";
 
 const linkClassName = cn(
   buttonVariants({ variant: "outline" }),
-  "h-11 w-full sm:flex-1",
+  "h-auto min-h-10 min-w-0 flex-1 whitespace-normal px-2 text-center leading-tight",
 );
 
 const links = [
@@ -15,7 +15,7 @@ const links = [
 
 export function DictionaryLinks({ hrefs }: { hrefs: LookupLinks }) {
   return (
-    <div className="flex flex-col gap-2 sm:flex-row">
+    <div className="flex flex-row gap-2">
       {links.map((link) => (
         <a
           key={link.key}

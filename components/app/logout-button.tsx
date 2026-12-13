@@ -28,7 +28,8 @@ export default function LogoutButton() {
       variant="destructive"
       onClick={logout}
       disabled={loading}
-      className="h-11 w-full sm:h-10 sm:w-auto"
+      size="sm"
+      className="w-auto shrink-0"
     >
       {loading ? (
         <Loader2 className="animate-spin" aria-hidden />

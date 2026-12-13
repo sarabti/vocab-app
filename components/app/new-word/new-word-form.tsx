@@ -6,7 +6,7 @@ import { EntryKindField } from "@/components/app/new-word/entry-kind-field";
 import { LookupResults } from "@/components/app/new-word/lookup-results";
 import { WordField } from "@/components/app/new-word/word-field";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { useNewWordForm } from "@/hooks/use-new-word-form";
 import { useWordLookup } from "@/hooks/use-word-lookup";
@@ -22,10 +22,7 @@ export function NewWordForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>New words</CardTitle>
-      </CardHeader>
+    <Card size="sm">
       <CardContent>
         <form
           noValidate
@@ -34,7 +31,7 @@ export function NewWordForm() {
             if (saved) lookup.clear();
           })}
         >
-          <FieldGroup className="gap-4">
+          <FieldGroup className="gap-3">
             <WordField control={form.control} onSearch={search} />
             <EntryKindField
               control={form.control}

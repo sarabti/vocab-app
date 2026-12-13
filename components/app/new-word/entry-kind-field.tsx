@@ -28,9 +28,15 @@ export function EntryKindField({
       name="kind"
       control={control}
       render={({ field, fieldState }) => (
-        <FieldSet className="gap-2">
-          <FieldLegend variant="label">Type</FieldLegend>
-          <Field data-invalid={fieldState.invalid} className="gap-1">
+        <FieldSet className="gap-1">
+          <FieldLegend variant="label" className="mb-1">
+            Type
+          </FieldLegend>
+          <Field
+            orientation="horizontal"
+            data-invalid={fieldState.invalid}
+            className="flex-wrap gap-x-4 gap-y-1"
+          >
             {options.map((option) => (
               <FieldLabel
                 key={option.value}
@@ -52,10 +58,10 @@ export function EntryKindField({
                 {option.label}
               </FieldLabel>
             ))}
-            {fieldState.invalid ? (
-              <FieldError errors={[fieldState.error]} />
-            ) : null}
           </Field>
+          {fieldState.invalid ? (
+            <FieldError errors={[fieldState.error]} />
+          ) : null}
         </FieldSet>
       )}
     />
