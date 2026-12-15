@@ -1,12 +1,7 @@
 "use client";
 
 import { NewWordForm } from "@/components/app/new-word/new-word-form";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { ReviewModes } from "@/components/app/review/review-modes";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function HomeTabs() {
@@ -26,14 +21,7 @@ export function HomeTabs() {
       </TabsContent>
 
       <TabsContent value="review">
-        <Card>
-          <CardHeader>
-            <CardTitle>Review</CardTitle>
-            <CardDescription>
-              Words that are ready to review will show up here.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <ReviewModes />
       </TabsContent>
     </Tabs>
   );
