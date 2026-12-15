@@ -2,18 +2,25 @@ import "server-only";
 
 import { requireUser } from "@/lib/auth";
 import {
+  WORD_BATCH_SIZE,
   WORDS_PAGE_SIZE,
+  parseBatchNumber,
   parseCreateWord,
-  parseWordPage,
+  parseWordListQuery,
 } from "@/lib/schemas/word";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
-import type { Pronunciation, Word, WordPage } from "@/types";
+import type {
+  Pronunciation,
+  Word,
+  WordBatchSummary,
+  WordPage,
+} from "@/types";
 
 type WordRow = Database["public"]["Tables"]["words"]["Row"];
 
 const wordColumns =
-  "id, user_id, word, kind, pronunciation_text, pronunciation_audio, persian_description, english_description, created_at";
+  "id, user_id, word, kind, pronunciation_text, pronunciation_audio, persian_description, english_description, created_at, added_order";
 
 export async function createWord(input: unknown): Promise<Word> {
   const user = await requireUser();
@@ -46,23 +53,23 @@ export async function createWord(input: unknown): Promise<Word> {
   return toWord(data);
 }
 
-export async function listWords(page: unknown = 1): Promise<WordPage> {
-  const parsedPage = parseWordPage(page);
-  if (!parsedPage.success) {
-    throw new Error(firstIssue(parsedPage.error.issues));
+export async function listWords(input: unknown = {}): Promise<WordPage> {
+  const parsed = parseWordListQuery(input);
+  if (!parsed.success) {
+    throw new Error(firstIssue(parsed.error.issues));
   }
 
+  const { page, sort } = parsed.data;
   const user = await requireUser();
   const supabase = await createClient();
-  const from = (parsedPage.data - 1) * WORDS_PAGE_SIZE;
+  const from = (page - 1) * WORDS_PAGE_SIZE;
   const to = from + WORDS_PAGE_SIZE;
 
   const { data, error } = await supabase
     .from("words")
     .select(wordColumns)
     .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
+    .order("added_order", { ascending: sort === "asc" })
     .range(from, to);
 
   if (error || !data) {
@@ -73,10 +80,60 @@ export async function listWords(page: unknown = 1): Promise<WordPage> {
   const hasNextPage = data.length > WORDS_PAGE_SIZE;
   return {
     words: data.slice(0, WORDS_PAGE_SIZE).map(toWord),
-    page: parsedPage.data,
+    page,
     pageSize: WORDS_PAGE_SIZE,
     hasNextPage,
   };
+}
+
+export async function listBatchSummaries(): Promise<WordBatchSummary[]> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("words")
+    .select("added_order")
+    .eq("user_id", user.id)
+    .order("added_order", { ascending: true });
+
+  if (error || !data) {
+    console.error(error);
+    throw new Error("Couldn't load words.");
+  }
+
+  const counts = new Map<number, number>();
+  for (const row of data) {
+    const number = batchNumber(row.added_order);
+    counts.set(number, (counts.get(number) ?? 0) + 1);
+  }
+
+  return Array.from(counts, ([number, count]) => ({ number, count }));
+}
+
+export async function listBatchWords(batchNumber: unknown): Promise<Word[]> {
+  const parsed = parseBatchNumber(batchNumber);
+  if (!parsed.success) {
+    throw new Error(firstIssue(parsed.error.issues));
+  }
+
+  const user = await requireUser();
+  const supabase = await createClient();
+  const start = (parsed.data - 1) * WORD_BATCH_SIZE + 1;
+  const end = parsed.data * WORD_BATCH_SIZE;
+
+  const { data, error } = await supabase
+    .from("words")
+    .select(wordColumns)
+    .eq("user_id", user.id)
+    .gte("added_order", start)
+    .lte("added_order", end)
+    .order("added_order", { ascending: true });
+
+  if (error || !data) {
+    console.error(error);
+    throw new Error("Couldn't load words.");
+  }
+
+  return data.map(toWord);
 }
 
 function toWord(row: WordRow): Word {
@@ -89,7 +146,12 @@ function toWord(row: WordRow): Word {
     persianDescription: row.persian_description,
     englishDescription: row.english_description,
     createdAt: row.created_at,
+    addedOrder: row.added_order,
   };
+}
+
+function batchNumber(addedOrder: number): number {
+  return Math.floor((addedOrder - 1) / WORD_BATCH_SIZE) + 1;
 }
 
 function toPronunciation(row: WordRow): Pronunciation | null {

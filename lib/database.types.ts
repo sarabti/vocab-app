@@ -12,6 +12,7 @@ export type Database = {
           persian_description: string;
           english_description: string;
           created_at: string;
+          added_order: number;
         };
         Insert: {
           id?: string;
@@ -23,6 +24,7 @@ export type Database = {
           persian_description?: string;
           english_description?: string;
           created_at?: string;
+          added_order?: number;
         };
         Update: {
           id?: string;
@@ -34,6 +36,7 @@ export type Database = {
           persian_description?: string;
           english_description?: string;
           created_at?: string;
+          added_order?: number;
         };
         Relationships: [];
       };

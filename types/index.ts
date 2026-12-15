@@ -17,6 +17,8 @@ export type Phonetic = {
 
 export type EntryKind = "word" | "idiom";
 
+export type WordSort = "asc" | "desc";
+
 export type Word = {
   id: string;
   userId: string;
@@ -26,6 +28,7 @@ export type Word = {
   persianDescription: string;
   englishDescription: string;
   createdAt: string;
+  addedOrder: number;
 };
 
 export type WordPage = {
@@ -33,6 +36,11 @@ export type WordPage = {
   page: number;
   pageSize: number;
   hasNextPage: boolean;
+};
+
+export type WordBatchSummary = {
+  number: number;
+  count: number;
 };
 
 export type PronunciationState =

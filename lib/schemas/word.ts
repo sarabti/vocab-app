@@ -5,6 +5,9 @@ import {
 } from "@/lib/schemas/new-word";
 
 export const WORDS_PAGE_SIZE = 10;
+
+/** Fixed batch size. Must stay 10 so a word's batch never shifts. */
+export const WORD_BATCH_SIZE = 10;
 export const PRONUNCIATION_TEXT_MAX_LENGTH = 200;
 export const PRONUNCIATION_AUDIO_MAX_LENGTH = 2000;
 
@@ -64,14 +67,34 @@ export const wordPageSchema = z
   .int({ error: "Page must be a whole number starting at 1." })
   .min(1, "Page must be a whole number starting at 1.");
 
+export const wordSortSchema = z.enum(["asc", "desc"], {
+  error: "Sort must be ascending or descending.",
+});
+
+export const wordListQuerySchema = z.object({
+  page: wordPageSchema.default(1),
+  sort: wordSortSchema.default("desc"),
+});
+
+export const batchNumberSchema = z
+  .number({ error: "Batch must be a whole number starting at 1." })
+  .int({ error: "Batch must be a whole number starting at 1." })
+  .min(1, "Batch must be a whole number starting at 1.");
+
 export type CreateWordInput = z.infer<typeof createWordSchema>;
 
 export function parseCreateWord(input: unknown) {
   return createWordSchema.safeParse(collapsePronunciation(input));
 }
 
-export function parseWordPage(page: unknown) {
-  return wordPageSchema.safeParse(page ?? 1);
+export function parseWordListQuery(input: unknown) {
+  const value =
+    input == null ? {} : typeof input === "number" ? { page: input } : input;
+  return wordListQuerySchema.safeParse(value);
+}
+
+export function parseBatchNumber(batchNumber: unknown) {
+  return batchNumberSchema.safeParse(batchNumber);
 }
 
 function collapsePronunciation(input: unknown): unknown {
